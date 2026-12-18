@@ -95,10 +95,19 @@ kernel-patch/
 
 | Item | Note | Approx. price |
 |---|---|---|
-| CH341A SPI programmer | USB, the **3.3 V** version (black board; the green one supplies 5 V and destroys the chip) | €6–10 |
-| WSON-8 / DFN-8 → DIP adapter | for `W25Q32FWZEIG`, 8×6 mm package | €4–8 |
+| SPI programmer | 1.8 V supply and 1.8 V SPI signals at the chip | |
+| CH341A adapter | If using a CH341A, use an adapter that regulates the supply and shifts all SPI signals to 1.8 V | |
+| WSON-8 socket | 8×6 mm for `W25Q32FWZEIG`. A passive socket does not convert voltages. | €4–8 |
 | Hot air gun | for desoldering the chip | |
 | Flux, solder, tweezers | | |
+
+> [!WARNING]
+> **The Winbond W25Q32FWZEIG is a 1.8 V part.** Direct 3.3 V or 5 V on
+> the supply or SPI pins can damage it. Check the chip marking and verify
+> both voltages at the socket before inserting the chip. Board colour
+> does not identify the signal levels.
+> See the Winbond datasheet for [supply limits (1.65–1.95 V)](https://media.digikey.com/pdf/Data%20Sheets/Winbond%20PDFs/W25Q32FW_Rev_H.pdf#page=75)
+> and [input levels](https://media.digikey.com/pdf/Data%20Sheets/Winbond%20PDFs/W25Q32FW_Rev_H.pdf#page=77).
 
 A SOIC clip is **not recommended**. Both people who did this on the forum agreed
 that the dump does not come out reliably with one and they had to remove the chip
@@ -144,9 +153,14 @@ size, so no I/O flows through it.
 
 **2. Disassembly and desoldering**
 
-The `W25Q32FWZEIG` chip is on the PCB near the SAS connector, WSON-8 package
-8×6 mm. A hot air gun takes it off in a few tens of seconds. Note the orientation
-(dot = pin 1).
+Power down the drive and disconnect power and SAS before opening it.
+Check the part near the SAS connector. The [marking `25Q32FWIG`](https://media.digikey.com/pdf/Data%20Sheets/Winbond%20PDFs/W25Q32FW_Rev_H.pdf#page=93)
+appears on two package sizes. Check the dimensions before choosing a socket.
+
+Note pin 1 and remove the chip from the board. Unplug the programmer from
+USB before inserting the chip. Connect USB only after checking orientation
+and the 1.8 V supply and signal settings. Never attach the programmer to
+a powered drive.
 
 **3. Dump it twice, immediately**
 
@@ -188,7 +202,9 @@ sha256sum patched.bin verify.bin   # MUST match
 
 **7. Back in and test**
 
-Solder it back, plug it in, and check:
+Unplug USB before removing the chip from the socket. Keep the drive
+disconnected while soldering the chip back. Reconnect the drive and check
+the result.
 
 ```bash
 sg_readcap -l /dev/sgN      # expect 512 B and 3,125,627,568 blocks
@@ -495,10 +511,10 @@ identity with someone else's.
 
 The correct procedure:
 
-1. desolder the `W25Q32FWZEIG` from your own disk
-2. read the dump with a programmer (CH341A)
-3. run `patch_ibm_lock.py` on **your own** dump
-4. write it back
+1. Disconnect power and SAS, then remove the chip from your own drive.
+2. Read the W25Q32FWZEIG with [1.8 V power and SPI signals](#requirements).
+3. Run `patch_ibm_lock.py` on **your own** dump.
+4. Write it back using the same 1.8 V setup.
 
 ### What follows from this
 
@@ -515,7 +531,7 @@ The only thing the community has not closed out.
 **The chip:** `W25Q32FWZEIG`, WSON-8 package 8×6 mm, on the PCB near the SAS
 connector. According to Arslan it comes off with a hot air gun in thirty seconds.
 Both participants advise against SOIC clips; better to take the chip off and use
-a socket adapter. A CH341A-class programmer is enough.
+a socket adapter. A CH341A needs [1.8 V supply and signal conversion](#requirements).
 
 **What is missing:** understanding the LOD format well enough to build a flash
 image from the official `KohoSSD-SED-0004.LOD`. leromarinvit is working on that

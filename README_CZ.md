@@ -370,10 +370,10 @@ Nahrát ho na náš disk by znamenalo přepsat jeho identitu cizí.
 
 Správný postup:
 
-1. odpájet `W25Q32FWZEIG` z vlastního disku
-2. vyčíst dump programátorem (CH341A)
-3. `patch_ibm_lock.py` na **vlastním** dumpu
-4. zapsat zpět
+1. Odpoj napájení i SAS a odpájej čip z vlastního disku.
+2. Pro čtení W25Q32FWZEIG použij [napájení i signály SPI 1,8 V](#co-je-potřeba).
+3. Spusť `patch_ibm_lock.py` na **vlastním** dumpu.
+4. Při zápisu zachovej stejné nastavení 1,8 V.
 
 ### Co z toho plyne
 
@@ -390,7 +390,7 @@ Jediné, co komunita ještě neuzavřela.
 **Čip:** `W25Q32FWZEIG`, pouzdro WSON-8 8×6 mm, na PCB poblíž SAS konektoru.
 Podle Arslana jde odpájet horkovzdušnou pistolí za třicet sekund. SOIC klipsy
 oba účastníci nedoporučují – lepší je čip sundat a použít socket adaptér.
-Programátor typu CH341A stačí.
+CH341A vyžaduje [převod napájení i signálů na 1,8 V](#co-je-potřeba).
 
 **Co chybí:** pochopit formát LOD, aby šlo z oficiálního `KohoSSD-SED-0004.LOD`
 sestavit obraz flash. leromarinvit na tom pracuje ve větvi `ibm-wip`, ale
@@ -473,10 +473,19 @@ Zapsáno pro případ, že se objeví programátor. Softwarová cesta je vyčerp
 
 | Položka | Poznámka | Orientační cena |
 |---|---|---|
-| SPI programátor CH341A | USB, verze **3,3 V** (černá deska; zelená dává 5 V a čip zničí) | 150–250 Kč |
-| Adaptér WSON-8 / DFN-8 → DIP | pro `W25Q32FWZEIG`, pouzdro 8×6 mm | 100–200 Kč |
+| Programátor SPI | Napájení čipu 1,8 V a signály SPI s úrovní 1,8 V | |
+| Adaptér pro CH341A | Pokud používáš CH341A, potřebuješ adaptér, který upraví napájení i všechny signály SPI na 1,8 V. | |
+| Patice WSON-8 | Pro `W25Q32FWZEIG` má rozměr 8×6 mm. Pasivní patice napětí nemění. | 100–200 Kč |
 | Horkovzdušná pistole | na odpájení čipu | – |
 | Tavidlo, cín, pinzeta | – | – |
+
+> [!WARNING]
+> **Winbond W25Q32FWZEIG pracuje s napětím 1,8 V.** Přímé připojení
+> 3,3 V nebo 5 V na napájení či signály SPI může čip poškodit. Před
+> vložením čipu zkontroluj jeho označení a ověř obě napětí na patici.
+> Podle barvy desky úrovně signálů nepoznáš.
+> Winbond uvádí [rozsah napájení 1,65–1,95 V](https://media.digikey.com/pdf/Data%20Sheets/Winbond%20PDFs/W25Q32FW_Rev_H.pdf#page=75)
+> a [napětí na vstupech](https://media.digikey.com/pdf/Data%20Sheets/Winbond%20PDFs/W25Q32FW_Rev_H.pdf#page=77).
 
 SOIC klips **nedoporučuji** – oba lidé, kteří to na fóru dělali, se shodli,
 že s ním dump nevyjde spolehlivě a čip stejně museli sundat.
@@ -496,9 +505,14 @@ nulovou velikost, takže přes něj I/O neproteče.
 
 **2. Rozebrání a odpájení**
 
-Čip `W25Q32FWZEIG` je na PCB poblíž SAS konektoru, pouzdro WSON-8 8×6 mm.
-Horkovzdušnou pistolí jde dolů za pár desítek sekund. Poznač si orientaci
-(tečka = pin 1).
+Vypni disk a před rozebráním odpoj napájení i SAS. Zkontroluj čip
+u konektoru SAS. [Označení `25Q32FWIG`](https://media.digikey.com/pdf/Data%20Sheets/Winbond%20PDFs/W25Q32FW_Rev_H.pdf#page=93)
+mají dvě velikosti pouzdra. Před výběrem patice ověř rozměry.
+
+Poznač si polohu pinu 1 a odpájej čip. Před vložením čipu do patice
+odpoj programátor od USB. USB připoj až po kontrole orientace čipu
+a nastavení napájení i signálů na 1,8 V. Programátor nikdy nepřipojuj
+k napájenému disku.
 
 **3. Dump – a hned dvakrát**
 
@@ -539,7 +553,8 @@ sha256sum patched.bin verify.bin   # MUSÍ se shodovat
 
 **7. Zpět a test**
 
-Zapájet, zapojit, a zkontrolovat:
+Před vyjmutím čipu z patice odpoj programátor od USB. Čip připájej
+zpět při odpojeném napájení i SAS. Pak disk připoj a ověř výsledek.
 
 ```bash
 sg_readcap -l /dev/sgN      # čekáme 512 B a 3 125 627 568 bloků
