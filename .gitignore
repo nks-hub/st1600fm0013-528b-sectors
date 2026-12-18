@@ -37,3 +37,6 @@ hba/backup_mpb.bin
 # Interni zadani na clanky - neni soucasti verejne dokumentace
 article-brief.md
 article-brief_CZ.md
+
+# Stažené podklady a výstupy review - mimo repozitář
+downloads/
