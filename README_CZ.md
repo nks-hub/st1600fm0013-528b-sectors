@@ -355,7 +355,7 @@ Změní se sedm bajtů:
 
 ```
 0x0e1136-0x0e1137   checksum        0x9a79 -> 0xad33
-0x0e169e-0x0e16a1   počet bloků     b4a80a58 -> ba47d3b0   (3 125 627 568)
+0x0e169e-0x0e16a1   počet bloků     b4a80a58 -> ba4d4ab0   (3 125 627 568)
 0x0e16a5            velikost sekt.  0x10 -> 0x00           (528 -> 512)
 ```
 
